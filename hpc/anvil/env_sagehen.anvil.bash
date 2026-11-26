@@ -18,7 +18,7 @@ export LD_LIBRARY_PATH=$SUNDIALS_DIR/lib64:${LD_LIBRARY_PATH:-}
 export OMP_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 
-# sbatch, refused while this account has 8 jobs queued or running, the limit asked of us on Anvil
+# sbatch, refused at MAX_JOBS queued or running: 8 is the usual ask on Anvil, up to 25 at times (export MAX_JOBS=25)
 export MAX_JOBS=${MAX_JOBS:-8}
 submit() {
   local n; n=$(squeue -h -u "$USER" | wc -l)
