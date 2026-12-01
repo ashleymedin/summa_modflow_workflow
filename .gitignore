@@ -11,7 +11,7 @@ test_mflow/ex-gwf-*/*.dis.grb
 test_mflow/ex-gwf-*/*.csv
 
 # run output of the calibrations
-test_calibration/*_run/
+test_calibration/*_run*/
 test_calibration/*.log
 
 __pycache__/
