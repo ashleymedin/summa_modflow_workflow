@@ -12,15 +12,9 @@ This folder holds the coupler driver script, the MODFLOW 6 models, and fifteen c
 | `./run_sagehen4_noLatflow.sh` | `domain_sagehen4` | 4 | `modflow` | the same four HRUs without lateral flow |
 | `./run_sagehen1_steady.sh` | `domain_sagehen1` | 1 | `modflow` | steady-state first stress period, and a DRN at land surface returning groundwater discharge as surface runoff |
 | `./run_sagehen1_deeproot.sh` | `domain_sagehen1` | 1 | `modflow` | groundwater evapotranspiration through an EVT package |
-| `./run_sagehen9.sh` | `domain_sagehen9` | 3396 | `modLatflow` | one HRU per MODFLOW cell in 9 GRUs; HRU area equals cell area, so there is no aggregation or area error left to correct |
-| `./run_sagehen9_noLatflow.sh` | `domain_sagehen9` | 3396 | `modflow` | the same 3396 HRUs without lateral flow |
-| `./run_sagehen9_mizuroute.sh` | `domain_sagehen9` | 3396 | `modLatflow` | `run_sagehen9.sh` with the 9 reaches routed by mizuRoute; needs a build with both couplers |
-| `./run_sagehen9_sfr.sh` | `domain_sagehen9` | 3396 | `modLatflow` | `run_sagehen9.sh` with SFR in place of CHD; see `domain_sagehen9/README.md` |
-| `./run_sagehen9_gwe.sh` | `domain_sagehen9` | 3396 | `modLatflow` | `run_sagehen9_sfr.sh` plus a GWE model setting SUMMA's aquifer temperature |
-| `./run_sagehen9_wel.sh` | `domain_sagehen9` | 3396 | `modflow` | `run_sagehen9_noLatflow.sh` with one pumping well; `tools/check_sagehen_wel.py` shows its drawdown reach `lowerBoundHead` |
-| `./run_sagehen9_deeproot.sh` | `domain_sagehen9` | 3396 | `modflow` | `run_sagehen1_deeproot.sh`'s EVT mechanism over one HRU per cell |
-| `./run_sagehen1_wet.sh` | `domain_sagehen1` | 1 | `modflow` | the lumped half of `run_sagehen9_noLatflow.sh`: same event, decisions and MODFLOW model |
-| `./run_sagehen1_wet_deeproot.sh` | `domain_sagehen1` | 1 | `modflow` | the lumped half of `run_sagehen9_deeproot.sh` |
+| `./run_sagehen9_gwe.sh` | `domain_sagehen9` | 3396 | `modLatflow` | one HRU per MODFLOW cell in 9 GRUs, with SFR in place of CHD and a GWE model setting SUMMA's aquifer temperature |
+| `./run_sagehen1_wet.sh` | `domain_sagehen1` | 1 | `modflow` | the one-HRU domain on `domain_sagehen9`'s event; see Lumped against distributed |
+| `./run_sagehen1_wet_deeproot.sh` | `domain_sagehen1` | 1 | `modflow` | `run_sagehen1_wet.sh` with `run_sagehen1_deeproot.sh`'s roots |
 | `./run_sagehen1_2layer.sh` | `domain_sagehen1` | 1 | `modflow` | `run_sagehen1.sh` on GSFLOW's two-layer aquifer, for a same-aquifer comparison with GSFLOW |
 
 `domain_sagehen4` carries two file managers, `fileManager_latflow.txt` and
@@ -28,7 +22,7 @@ This folder holds the coupler driver script, the MODFLOW 6 models, and fifteen c
 running the pair isolates what lateral flow contributes. They write `run1_latflow*` and
 `run1_noLatflow*`, so neither overwrites the other.
 
-`run_sagehen1_steady.sh` and the three deeproot cases use `ex-gwf-sagehen-ss`, which adds a
+`run_sagehen1_steady.sh` and the two deeproot cases use `ex-gwf-sagehen-ss`, which adds a
 steady-state first stress period and an EVT package; the rest share the MODFLOW 6 model
 in `ex-gwf-sagehen`. `run_sagehen1_2layer.sh` uses `ex-gwf-sagehen-2layer`, which
 `tools/build_sagehen_2layer.py` writes from `ex-gwf-sagehen` and GSFLOW's two layer bottoms, K, Sy and Ss
@@ -52,25 +46,13 @@ Every MODFLOW model starts from the same `strt1.txt`: the heads `tools/spinup_sa
 settles on the lumped calibration domain, a steady state then 20 coupled water years 2017. The
 native `ex-gwf-sagehen` heads sit near land surface, and the uplands drain from them for decades.
 
-The February 2017 cases — `run_sagehen1_wet*.sh` and every `run_sagehen9*.sh` — start the event
+The February 2017 cases — `run_sagehen1_wet*.sh` and `run_sagehen9_gwe.sh` — start the event
 from a spin-up, 2017-01-15 to 2017-02-06, 552 hourly steps with the same decisions, parameters and
 MODFLOW model. The first run of a case makes its spin-up, which takes about twenty minutes for
 `domain_sagehen9`; later runs restart from it. The spin-up lands in the domain's `simulations/spinup/`
 — the aquifer heads as `heads_<case>.bin` and SUMMA's state as `spinup_<case>_restart_2017020623_*.nc`
 — and is only remade once `heads_<case>.bin` is gone, so delete that folder after changing anything
-the spin-up depends on. `run_sagehen9_mizuroute.sh` restarts from `run_sagehen9.sh`'s spin-up.
-
-`run_sagehen9_wel.sh` runs `ex-gwf-sagehen-wel`, which is `ex-gwf-sagehen` by symbolic link bar its name
-file, its output control and a WEL package pumping 500 m³ a day from one valley cell. The coupler does not
-know the well is there: the drawdown reaches SUMMA through the head alone. Over the event the cell's water
-table falls 0.86 m below the soil-column base, `lowerBoundHead` follows it a step behind, and the HRU's
-drainage turns from rise to free drainage into UZF. Demand-driven pumping through AG has no SUMMA
-counterpart, since SUMMA has no irrigation demand.
-
-`run_sagehen9_mizuroute.sh` is the only case that also needs a TOML configuration file, which
-`coupler_commands.sh` takes with `-t` and passes to the coupler as a third argument. It
-configures the river network; everything SUMMA needs is still in the file manager. That case
-needs `bin/summa_modflow6_mizuroute.exe`, built with `-DUSE_MODFLOW6=ON -DUSE_MIZUROUTE=ON`.
+the spin-up depends on.
 
 `run_sagehen1_deeproot.sh` is a mechanism test rather than a realistic Sagehen setup: it sets
 `rootingDepth` to 6 m against a 4 m soil column with `rootProfil = doubleExp` and both root
@@ -87,7 +69,8 @@ it lands in `srcextern/summa/bin/summa_modflow6.exe`.
 2017-02-09, and its decisions (`hc_profile = exp_prof`, `infRateMax = topmodel_GA`), so the pairs
 differ in structure alone. The forcing is identical, bit for bit. `tools/compare_lumped_distributed.py`
 sums each flux over the run and weights it by area, in mm, because `domain_sagehen1` is 5.47%
-larger than the grid.
+larger than the grid. The distributed half's run scripts are no longer kept, so the table below
+is a record of those runs.
 
 Every case starts the event from its own spin-up, so the soil column is in equilibrium with
 its aquifer and there is about 440 mm of snow on the ground.

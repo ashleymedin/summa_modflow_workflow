@@ -1,6 +1,5 @@
 #!/bin/bash
-# One HRU with 6 m roots drawing on MODFLOW's EVT over the domain_sagehen9 event and decisions:
-# the lumped half of run_sagehen9_deeproot.sh, compared by tools/compare_lumped_distributed.py.
+# One HRU with 6 m roots drawing on MODFLOW's EVT over the domain_sagehen9 event and decisions; see README.md, Lumped against distributed.
 # Starts from its spin-up, which the first run makes.
 cd "$(dirname "$0")"
 ./coupler_commands.sh -c domain_sagehen1/summa_modflow6_deeproot.config \

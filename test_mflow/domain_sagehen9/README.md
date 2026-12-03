@@ -69,22 +69,9 @@ structure, not a new forcing product. Each case starts the event from its own sp
 2017-01-15 to 2017-02-06, which its run script makes on first use (about twenty minutes);
 see `../README.md`.
 
-Lateral flow runs in every GRU: `mLayerColumnOutflow` is non-zero throughout
-`run1_latflow` and identically zero in `run1_noLatflow`, and the coupled budget
-separates the pair, 24274.554487668451 m3 sent against −53414.725614536175 m3.
-The event takes about 3 minutes for the 72 steps once the spin-up exists.
-
 Every config here names the base exchange's `GHBB` and `DRNB`, so MODFLOW solves the exchange at
 the soil-column base against its own new head. Without it about 700 HRUs reversed their drainage
-nearly every hour; with it, no HRU in any run here reverses more than 20 times in the 72 steps.
-
-Without mizuRoute the nine stream domains are never solved, so they add nothing to
-`basin__TotalRunoff`: 7.35 mm over the run in `run1_noLatflow`, 17.5 mm in `run1_latflow`.
-
-`run_sagehen9_deeproot.sh` runs the 6 m roots of `run_sagehen1_deeproot.sh` over the
-`ex-gwf-sagehen-ss` EVT model, without lateral flow. With one HRU per cell each HRU's
-`scalarTranspireLimAqfr` is its own cell's, 0.547 on average; `run_sagehen1_wet_deeproot.sh`
-gets 0.537 from the coupler's per-cell mean. See `../README.md`, Lumped against distributed.
+nearly every hour; with it, no HRU reverses more than 20 times in the 72 steps.
 
 ## Expected at start-up
 
@@ -99,51 +86,11 @@ valley line to the Copernicus mainstem: east-west is pinned by the outlet cell,
 north-south only to about two cells. That reaches nothing but the solar geometry,
 where 200 m of latitude is 0.002°.
 
-## Running
+## Running: SFR and GWE
 
-    ../run_sagehen9.sh
-
-Needs `bin/summa_modflow6.exe`, built with `-DUSE_MODFLOW6=ON`.
-
-## Routing the nine reaches
-
-    ../run_sagehen9_mizuroute.sh
-
-Needs `bin/summa_modflow6_mizuroute.exe`, built with both `-DUSE_MODFLOW6=ON` and
-`-DUSE_MIZUROUTE=ON`. It is the same run as `run_sagehen9.sh` — the same decisions,
-the same MODFLOW model — with `settings/mizuroute/mizu_control_sagehen9.toml` added,
-which turns `topology.nc` into a live river network. Output goes to
-`run1_mizuroute` so the unrouted run stays for comparison.
-
-The routing needs no remapping file: `hruId` in `topology.nc` is the SUMMA GRU id, one
-for one, so `q_basin` is `averageRoutedRunoff` exactly. `Q_reach` (m3 s-1),
-`q_basin`, `upArea` and the stream-column `T_reach`, `v_reach`, `n_reach` and
-`ice_reach` are written into the SUMMA timestep file.
-
-What to check, over the 72 steps:
-
-- `upArea` of reach 9 is 27434700 m2, the grid's active area, and each junction reach
-  is the sum of its tributaries.
-- the network conserves water. 358434.4 m3 enters as lateral inflow,
-  356822.0 m3 leaves reach 9, and the 1612.4 m3 difference (0.45%) is still in the
-  reaches at the end.
-- `Q_reach` tracks `averageRoutedRunoff`, not `basin__TotalRunoff`: the latter is
-  ahead of SUMMA's own time-delay histogram (`subRouting = timeDlay`), which holds
-  back about a quarter of the storm over a run this short.
-- the coupled budget is the unrouted run's. MODFLOW receives
-  −18162.50 m3, as `run1_latflow` does, since nothing the routing
-  does reaches the soil column.
-
-Routing solves the nine stream columns, which have no cell in `hru2cell_map.txt`. Under
-MODFLOW coupling their soil base is zero-flux, since the bed exchanges with the aquifer
-through the reach boundary package, so the mapping residual stays at round-off.
-
-## SFR and GWE
-
-    ../run_sagehen9_sfr.sh
     ../run_sagehen9_gwe.sh
 
-`run_sagehen9_sfr.sh` swaps CHD for SFR: `ex-gwf-sagehen-sfr`, written by
+Needs `bin/summa_modflow6.exe`, built with `-DUSE_MODFLOW6=ON`. The flow model swaps CHD for SFR: `ex-gwf-sagehen-sfr`, written by
 `tools/build_sagehen_sfr.py`, has one reach per D8 channel cell of the nine links. SFR's
 aquifer exchange comes back as `baseflow`, exactly as CHD's did.
 
@@ -152,10 +99,10 @@ holds the soil column: head above the top reaches it as groundwater discharge ac
 the column base, and the column's saturated water moves sideways by `modLatflow` only. The
 drain and the streambeds stay at their land-surface elevations, above the top.
 
-`run_sagehen9_gwe.sh` adds a GWE model on the same grid: `ex-gwf-sagehen-gwe`, written by
+A GWE model runs on the same grid: `ex-gwf-sagehen-gwe`, written by
 `tools/build_sagehen_gwe.py`, with advection, conduction, energy storage, SFE along the
 reaches, and recharge carrying SUMMA's drainage temperature through RCH's `TEMPERATURE`
-auxiliary variable. `deepTherml = aquiferTemp` (`modelDecisions_gwe.txt`) and
+auxiliary variable. `gwTemp = aquiferTemp` (`modelDecisions_gwe.txt`) and
 `gwe_model_name` in `summa_modflow6_gwe.config` make GWE's water-table temperature SUMMA's
 `scalarAquiferTemp`. The spin-up's `heads_gwe.bin` carries the GWE temperatures as well as
 the heads. GWE starts from a thermal equilibrium the build script computes with mf6:
