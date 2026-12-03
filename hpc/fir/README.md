@@ -31,7 +31,7 @@ It needs `summa_modflow6_opt_sundials_mizuroute.exe` (the calibration),
 `summa_modflow6_mpi_sundials_mizuroute.exe` (the timing) and
 `summa_modflow6_sundials_mizuroute.exe` (its spin-up) in `$SUMMA_ROOT/bin`.
 
-## 2. Prepare a run, on your machine
+## 1. Prepare a run, on your machine
 
 ```bash
 PYTHON=~/miniconda3/envs/modflow6/bin/python \
@@ -44,7 +44,7 @@ script builds the domain with `test_mflow/tools/build_sagehen9_calibration.py`, 
 `config.toml` as the test (`test_calibration/sagehen_config.bash`), and puts every path the run reads
 under `$RUNS/<run>`.
 
-## 3. Run it
+## 2. Run it
 
 Ranks are population + 1: rank 0 coordinates, every other rank runs one trial at a time. NSGA-II waits
 for a whole generation, so the run takes about generations x one trial when every trial of a generation
