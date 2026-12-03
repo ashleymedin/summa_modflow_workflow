@@ -9,7 +9,6 @@ builders already work, and copied to Fir's scratch. Fir needs only the executabl
 | `env_sagehen.fir.bash` | modules, paths (`MF6_ROOT`, `SUMMA_ROOT`, `WORKFLOW`, `RUNS`), one core a rank |
 | `build_coupled.fir.bash` | build libmf6 and SUMMA's coupled executables (MPI, SUNDIALS, mizuRoute, MODFLOW 6) |
 | `prepare_sagehen_calib.sh` | on your machine: build a lumped or grid run directory with Fir's paths in it |
-| `sagehen9_timing.fir.slurm` | time the 3396-HRU grid's 72 h event on 1, 3, 5 and 9 ranks of the MPI coupler |
 | `sagehen_calib.fir.slurm` | run one calibration from a run directory |
 
 ## Once
@@ -31,15 +30,6 @@ $HOME/models/summa_modflow_workflow/hpc/fir/build_coupled.fir.bash
 It needs `summa_modflow6_opt_sundials_mizuroute.exe` (the calibration),
 `summa_modflow6_mpi_sundials_mizuroute.exe` (the timing) and
 `summa_modflow6_sundials_mizuroute.exe` (its spin-up) in `$SUMMA_ROOT/bin`.
-
-## 1. Time a trial
-
-```bash
-sbatch $WORKFLOW/hpc/fir/sagehen9_timing.fir.slurm
-```
-
-Prints seconds per 72 h at each rank count; a calibration trial runs on one rank. A trial scores one water year (WY2018; WY2017 is the
-calibration's shared spin-up, run once), so a trial takes about 122 times the 72 h figure on one rank.
 
 ## 2. Prepare a run, on your machine
 

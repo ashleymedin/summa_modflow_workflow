@@ -33,7 +33,7 @@
 #                         directory while differing in model/package names, HRU->cell map_file and
 #                         feedback.
 #   -t, --toml TOML       path to a SUMMA TOML configuration file, needed only to route with mizuRoute
-#                         as well (an executable built -DUSE_MIZUROUTE=ON, e.g. run_sagehen9_mizuroute.sh).
+#                         as well (an executable built -DUSE_MIZUROUTE=ON).
 #                         Paths inside it are relative to MODFLOW_CASE, like those in CONFIG.
 #   -r, --head-read HEADS start MODFLOW from the head field in HEADS; SUMMA starts from the restart
 #                         its file manager names as initConditionFile.
