@@ -41,8 +41,9 @@ infRateMax                      topmodel_GA     ! (29) choice of infiltration ra
 surfRun_SE                      homegrown_SE    ! (30) choice of saturation excess (SE) surface runoff parameterization
 read_force                      readFullSeries     ! (31) method used to read forcing data
 write_buff                      writePerStep    ! (32) method used to write model output
-deepTherml                      aquiferTemp     ! (33) choice of deep thermal state below the soil column
+deepTherml                      none            ! (33) choice of deep thermal state below the soil column
 hyporhTdyn                      none            ! (34) hyporheic exchange in a stream domain
+gwTemp                          aquiferTemp     ! (35) temperature of the groundwater reaching the channel
 ! ***********************************************************************************************
 ! ***** description of the options available -- nothing below this point is read ****************
 ! ***********************************************************************************************
@@ -198,13 +199,15 @@ hyporhTdyn                      none            ! (34) hyporheic exchange in a s
 ! writePerStep    ! write model output per time step (default)
 ! writeFullSeries ! write all data for a given output file in a buffered read
 ! -----------------------------------------------------------------------------------------------
-! (33) choice of deep thermal state below soil, setting groundwater temperature to the channel
-! none        ! the base of the soil column itself, floored at freezing
-! aquiferTemp ! a well-mixed temperature carried by the big-bucket aquifer store
-! airTempGW   ! groundwater temperature scaled from the air temperature, Wade et al. (2024)
+! (33) choice of deep thermal state below the soil column
+! none        ! the column ends at the base of the hydrologically active soil (default)
 ! bedrockLyrs ! the deepest soil layers carry heat alone, extending the column into bedrock
 ! -----------------------------------------------------------------------------------------------
 ! (34) hyporheic exchange in a stream domain
-! none   ! no exchange with the bed (default)
-! proxy  ! fraction of the flow returns at temperature reach had hypLag hours ago, Wade et al. (2024)
+! none     ! no exchange with the bed (default)
+! bedStore ! a fraction hypFrac of the reach inflow passes through the bed's top layer and back
+! -----------------------------------------------------------------------------------------------
+! (35) temperature of the groundwater reaching the channel
+! soilBase    ! the deepest soil layer that carries water (default without a bucket)
+! aquiferTemp ! the aquifer's own temperature, from MODFLOW 6 GWE under MODFLOW coupling
 ! ***********************************************************************************************
