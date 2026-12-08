@@ -231,6 +231,34 @@ files = ${sy}
 lower = 0.5
 upper = 1.5
 
+# the same Sy_mult on UZF's THTR, THTS and THTI, so SY stays at THTS - THTR and a rising water table cannot run away
+[[calibration.modflow_parameter]]
+
+name   = "Sy_mult"
+files  = "sagehen.uzf"
+block  = "PACKAGEDATA"
+column = 9
+lower  = 0.5
+upper  = 1.5
+
+[[calibration.modflow_parameter]]
+
+name   = "Sy_mult"
+files  = "sagehen.uzf"
+block  = "PACKAGEDATA"
+column = 10
+lower  = 0.5
+upper  = 1.5
+
+[[calibration.modflow_parameter]]
+
+name   = "Sy_mult"
+files  = "sagehen.uzf"
+block  = "PACKAGEDATA"
+column = 11
+lower  = 0.5
+upper  = 1.5
+
 
 [calibration.nsga2]
 
