@@ -111,7 +111,6 @@ end_time   = "2018-09-30 23:00"
 time_zone  = "utcTime"
 
 use_mizuroute    = true
-use_modflow      = true
 write_timeseries = ${write_ts}
 stream_temp      = true   # the reference writes the temperature target it is not scored on
 

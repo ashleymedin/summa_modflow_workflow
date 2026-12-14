@@ -138,7 +138,6 @@ end_time   = "2018-09-30 23:00"
 time_zone  = "utcTime"
 
 use_mizuroute    = true
-use_modflow      = true
 write_timeseries = false
 
 work_path = "${work}/output"

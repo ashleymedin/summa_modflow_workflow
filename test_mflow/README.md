@@ -244,8 +244,8 @@ MODFLOW coupling (the same constraint applies to the plain `summa_mpi.exe`).
 
 The calibration driver evaluates each parameter sample as a full coupled SUMMA/MODFLOW 6
 simulation. It is the same program as the uncoupled `summa_opt.exe` - with `-DUSE_MODFLOW6=ON`
-the calibration executable is simply renamed - and it couples whenever `simulation.use_modflow`
-is set in the TOML configuration, so one binary covers both. See
+the calibration executable is simply renamed - and it couples whenever the `groundwatr`
+decision is `modflow` or `modLatflow`, so one binary covers both. See
 `utils/test/test_calibration/README.md` for how to configure and run it.
 
 ## Where the coupling lives
